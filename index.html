@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>🌦️ Météo — Moderne</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root {
+      --bg-1: #071129;
+      --bg-2: #0f172a;
+      --card: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      --accent: #38bdf8;
+      --muted: #94a3b8;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      color: #e6eef8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      border-radius: 16px;
+      padding: 18px;
+      background: var(--card);
+      box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+      backdrop-filter: blur(8px) saturate(120%);
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+      align-items: start;
+    }
+    /* Left: search + result */
+    .left {
+      padding: 10px 6px;
+    }
+    header.app {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 10px;
+    }
+    .logo {
+      width:48px;height:48px;border-radius:10px;
+      background: linear-gradient(135deg,#60a5fa,#38bdf8);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#04263a;
+      box-shadow: 0 6px 18px rgba(56,189,248,0.12);
+    }
+    h1 { margin:0; font-size:18px; }
+    p.lead { margin:0; color:var(--muted); font-size:13px; }
+
+    .search {
+      display:flex;
+      gap:8px;
+      margin-top:12px;
+    }
+    input[type="text"]{
+      flex:1;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+      color:inherit;
+      outline:none;
+      font-size:14px;
+    }
+    button.primary {
+      padding:12px 14px;
+      background: linear-gradient(180deg,#60a5fa,#0284c7);
+      color:#04263a;
+      border:none;border-radius:10px;
+      cursor:pointer;font-weight:700;
+      box-shadow: 0 6px 18px rgba(3,105,161,0.18);
+      transition: transform .14s ease, box-shadow .14s ease;
+    }
+    button.primary:hover { transform: translateY(-3px); }
+
+    .weather {
+      margin-top:18px;
+      padding:14px;
+      border-radius:12px;
+      background: rgba(255,255,255,0.02);
+      display:flex;
+      gap:16px;
+      align-items:center;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+    .weather .meta { flex:1; text-align:left; }
+    .weather h2 { margin:0 0 6px 0; font-size:20px; color:#e6f9ff; }
+    .weather .desc { margin:0; color:var(--muted); font-size:14px; }
+    .temp {
+      font-size:42px;
+      font-weight:800;
+      color: #e8faff;
+      min-width:110px;
+      text-align:center;
+    }
+    .extras { margin-top:10px; color:var(--muted); font-size:13px; display:flex;gap:12px; flex-wrap:wrap; }
+
+    /* Right panel */
+    .right {
+      padding:12px;
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.02);
+      height:100%;
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .hint { color:var(--muted); font-size:13px; }
+    .quick {
+      display:flex;flex-direction:column;gap:8px;
+      margin-top:6px;
+    }
+    .quick button {
+      padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);
+      background:transparent;color:inherit;cursor:pointer;text-align:left;
+    }
+    .small { font-size:13px; color:var(--muted); }
+
+    footer.note { grid-column: 1 / -1; text-align:center; color:var(--muted); font-size:13px; margin-top:6px; }
+
+    @media (max-width:820px){
+      .card { grid-template-columns: 1fr; }
+      .right { order:2 }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="application">
+    <div class="left">
+      <header class="app">
+        <div class="logo">M</div>
+        <div>
+          <h1>Météo moderne</h1>
+          <p class="lead">Tape une ville et obtiens la météo en direct</p>
+        </div>
+      </header>
+
+      <div class="search" role="search">
+        <input id="city" type="text" placeholder="Ex : Paris, Lyon..." aria-label="Ville">
+        <button class="primary" id="btn">Rechercher</button>
+      </div>
+
+      <div id="weather-area" aria-live="polite">
+        <div class="weather" id="weather">
+          <div class="meta">
+            <h2>Bienvenue 👋</h2>
+            <p class="desc">Saisis une ville et clique sur Rechercher (ou appuie sur Entrée).</p>
+            <div class="extras small">Astuce : essaie Paris, Lyon, Marseille...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="right" aria-label="Contrôles rapides">
+      <div>
+        <strong>Raccourcis</strong>
+        <div class="quick">
+          <button data-city="Paris">Paris</button>
+          <button data-city="Lyon">Lyon</button>
+          <button data-city="Marseille">Marseille</button>
+          <button data-city="Bordeaux">Bordeaux</button>
+          <button data-city="Lille">Lille</button>
+        </div>
+      </div>
+
+      <div>
+        <strong>Infos</strong>
+        <p class="hint small">Données fournies par OpenWeatherMap. Clé intégrée pour tests (visible dans le code).</p>
+      </div>
+
+      <div style="margin-top:auto">
+        <div class="small">Si tu veux cacher la clé, je peux te fournir le code serveur (Node.js) pour faire un proxy sécurisé.</div>
+      </div>
+    </aside>
+
+    <footer class="note">Exemple — Donne-moi une idée pour améliorer la page !</footer>
+  </div>
+
+  <script>
+    // --- TA CLE API insérée ici ---
+    const API_KEY = "56fa81628fe7bcfbeeb7aecd3f5e743a";
+    // ---------------------------------
+
+    const input = document.getElementById('city');
+    const btn = document.getElementById('btn');
+    const weatherDiv = document.getElementById('weather');
+
+    async function fetchWeather(city) {
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric&lang=fr`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const err = await res.json().catch(()=>({message:'Erreur serveur'}));
+        throw new Error(err.message || 'Ville introuvable');
+      }
+      return res.json();
+    }
+
+    function renderWeather(data) {
+      const name = data.name;
+      const country = data.sys.country;
+      const desc = data.weather[0].description;
+      const icon = data.weather[0].icon;
+      const temp = Math.round(data.main.temp);
+      const wind = data.wind.speed;
+      const humidity = data.main.humidity;
+
+      weatherDiv.innerHTML = `
+        <div class="weather">
+          <div class="meta">
+            <h2>${name}, ${country}</h2>
+            <p class="desc">${desc}</p>
+            <div class="extras small">💨 Vent : ${wind} m/s &nbsp; • &nbsp; 💧 Humidité : ${humidity}%</div>
+          </div>
+          <div class="temp">
+            <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${desc}" style="display:block;margin:0 auto 6px;">
+            <strong style="display:block">${temp}°C</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    async function doSearch(q) {
+      if (!q) { alert('Entrez une ville'); return; }
+      btn.disabled = true;
+      btn.textContent = 'Chargement...';
+      try {
+        const data = await fetchWeather(q);
+        renderWeather(data);
+      } catch (err) {
+        alert(err.message || 'Erreur');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Rechercher';
+      }
+    }
+
+    btn.addEventListener('click', () => doSearch(input.value.trim()));
+    input.addEventListener('keyup', (e) => { if (e.key === 'Enter') doSearch(input.value.trim()); });
+
+    // quick buttons
+    document.querySelectorAll('.quick button').forEach(b => {
+      b.addEventListener('click', () => {
+        input.value = b.dataset.city;
+        doSearch(b.dataset.city);
+      });
+    });
+  </script>
+</body>
+</html>
